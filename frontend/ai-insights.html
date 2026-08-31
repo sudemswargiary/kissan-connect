@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Demand Insights — Kissan Connect</title>
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<div class="container section-tight">
+  <span class="eyebrow">AI &amp; Intelligence</span>
+  <div class="flex-between">
+    <h2>AI Demand Insights</h2>
+    <span class="demo-tag">Demo AI Prediction</span>
+  </div>
+  <p class="muted">Deterministic demo forecasting model — clearly not a live ML pipeline yet. Swap
+     <code>backend/controllers/forecastController.js</code> for a real model later without touching this page.</p>
+
+  <div class="card flex gap-16 mb-24" style="flex-wrap:wrap">
+    <div class="field" style="margin:0"><label>Crop</label>
+      <select id="crop-select">
+        <option>Tomato</option><option>Potato</option><option>Onion</option>
+        <option>Mustard</option><option>Assam Lemon</option><option>Rice</option>
+      </select>
+    </div>
+    <div class="field" style="margin:0"><label>Location</label>
+      <select id="location-select">
+        <option>Guwahati</option><option>Nagaon</option><option>Barpeta</option><option>Darrang</option><option>Jorhat</option>
+      </select>
+    </div>
+    <div class="field" style="margin:0"><label>Time Period</label>
+      <select id="period-select">
+        <option value="7">Next 7 days</option><option value="30" selected>Next 30 days</option><option value="90">Next 90 days</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Historical vs Predicted Demand</h3>
+      <canvas id="demand-chart" height="220"></canvas>
+    </div>
+    <div>
+      <div class="ai-card mb-16">
+        <span class="demo-tag">Demo AI Prediction</span>
+        <h3 style="color:#fff;margin-top:8px" id="forecast-title">Tomato — Guwahati</h3>
+        <div class="demand-level" id="forecast-demand">HIGH</div>
+        <small id="forecast-meta">Predicted demand: 1,840 kg · Confidence: 87%</small>
+      </div>
+      <div class="card">
+        <h3>Recommendation</h3>
+        <p id="forecast-recommendation" class="muted">Loading...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer-root"></div>
+
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  renderNavbar("ai-insights");
+  renderFooter();
+
+  let chart;
+
+  async function loadForecast() {
+    const crop = document.getElementById("crop-select").value;
+    const location = document.getElementById("location-select").value;
+    const period = document.getElementById("period-select").value;
+
+    const { data: f } = await api.get(`/forecast?crop=${encodeURIComponent(crop)}&location=${encodeURIComponent(location)}&period=${period}`);
+
+    document.getElementById("forecast-title").textContent = `${f.crop} — ${f.location}`;
+    document.getElementById("forecast-demand").textContent = `${f.demand_level} ${f.demand_level === "HIGH" ? "↑" : f.demand_level === "LOW" ? "↓" : "→"}`;
+    document.getElementById("forecast-meta").textContent = `Predicted demand: ${f.predicted_demand.toLocaleString("en-IN")} kg · Confidence: ${f.confidence}%`;
+    document.getElementById("forecast-recommendation").textContent = f.recommendation;
+
+    const labels = [...f.historical.map((_, i) => `Week -${f.historical.length - i}`), ...f.predicted.map((_, i) => `Week +${i + 1}`)];
+    const historicalData = [...f.historical, ...Array(f.predicted.length).fill(null)];
+    const predictedData = [...Array(f.historical.length - 1).fill(null), f.historical[f.historical.length - 1], ...f.predicted];
+
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById("demand-chart"), {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          { label: "Historical Demand", data: historicalData, borderColor: "#1a7a4c", backgroundColor: "#1a7a4c", tension: 0.35 },
+          { label: "Predicted Demand (Demo)", data: predictedData, borderColor: "#f2a93b", backgroundColor: "#f2a93b", borderDash: [6, 4], tension: 0.35 },
+        ],
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } }, scales: { y: { beginAtZero: false } } },
+    });
+  }
+
+  ["crop-select", "location-select", "period-select"].forEach((id) =>
+    document.getElementById(id).addEventListener("change", loadForecast)
+  );
+  loadForecast();
+</script>
+</body>
+</html>

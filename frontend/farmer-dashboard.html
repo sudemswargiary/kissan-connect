@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Farmer Dashboard — Kissan Connect</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<div class="container section-tight">
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <a href="farmer-dashboard.html" class="active">📊 Dashboard</a>
+      <a href="farmer-dashboard.html#produce">🥬 My Produce</a>
+      <a href="farmer-orders.html">📦 Orders</a>
+      <a href="ai-insights.html">📈 Demand Forecast</a>
+      <a href="farmer-dashboard.html#payments">💳 Payments</a>
+      <a href="logistics.html">🚚 Logistics</a>
+      <a href="login.html">👤 Profile</a>
+    </aside>
+
+    <main>
+      <div class="flex-between mb-16">
+        <div>
+          <h2 id="welcome-heading">Farmer Dashboard</h2>
+          <p class="muted" id="weather-line">Loading local weather...</p>
+        </div>
+        <button class="btn btn-primary" id="open-add-produce">+ Add Produce</button>
+      </div>
+
+      <div class="kpi-row" id="kpi-row"></div>
+
+      <div class="card" id="produce">
+        <div class="flex-between mb-16">
+          <h3>My Produce</h3>
+        </div>
+        <table>
+          <thead><tr><th>Produce</th><th>Quantity</th><th>Price</th><th>Demand</th><th>Status</th><th>Photo</th></tr></thead>
+          <tbody id="produce-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card mt-24" id="payments">
+        <h3>Payments</h3>
+        <div class="demo-tag mb-8" style="display:inline-block">Demo Payment — no real money is charged</div>
+        <table>
+          <thead><tr><th>Order</th><th>Buyer</th><th>Amount</th><th>Status</th><th>Paid At</th></tr></thead>
+          <tbody id="payments-table-body"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Add Produce Modal -->
+<div id="add-produce-overlay" class="drawer-overlay"></div>
+<div class="card" id="add-produce-modal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:520px;max-width:92vw;z-index:150;max-height:85vh;overflow-y:auto">
+  <div class="flex-between mb-16">
+    <h3>Add Produce</h3>
+    <button class="drawer-close" id="close-add-produce">✕</button>
+  </div>
+  <form id="add-produce-form">
+    <div class="form-grid">
+      <div class="field"><label>Produce Name</label><input type="text" name="name" required /></div>
+      <div class="field"><label>Category</label>
+        <select name="category" required>
+          <option>Vegetables</option><option>Fruits</option><option>Grains</option><option>Spices</option><option>Oilseeds</option>
+        </select>
+      </div>
+      <div class="field"><label>Quantity</label><input type="number" name="quantity" min="1" required /></div>
+      <div class="field"><label>Unit</label>
+        <select name="unit"><option value="kg">kg</option><option value="quintal">quintal</option></select>
+      </div>
+      <div class="field"><label>Price / kg (₹)</label><input type="number" name="price" min="1" required /></div>
+      <div class="field"><label>Farm Location</label><input type="text" name="location" required /></div>
+      <div class="field"><label>Harvest Date</label><input type="date" name="harvest_date" /></div>
+      <div class="field"><label>Quality Grade</label>
+        <select name="quality_grade"><option>Grade A</option><option>Grade B</option><option>Grade C</option></select>
+      </div>
+      <div class="field" style="grid-column:1/-1"><label>Photo (optional)</label>
+        <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif" />
+        <img id="add-produce-preview" style="display:none;margin-top:8px;max-height:120px;border-radius:8px" />
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary btn-block mt-8">Submit Produce</button>
+  </form>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/farmer.js"></script>
+<script>
+  renderNavbar("farmer-dashboard");
+</script>
+</body>
+</html>

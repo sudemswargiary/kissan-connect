@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marketplace — Kissan Connect</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<div class="container section-tight">
+  <span class="eyebrow">Digital Produce Mandi</span>
+  <h2>Marketplace</h2>
+  <p class="muted">Browse fresh produce listed directly by farmers and FPOs.</p>
+
+  <div class="chip-row mb-24" id="category-chips"></div>
+
+  <div class="card flex gap-16 mb-24" style="flex-wrap:wrap">
+    <div class="field" style="flex:2;margin:0">
+      <label>Search</label>
+      <input type="text" id="filter-search" placeholder="Search vegetables, fruits, grains..." />
+    </div>
+    <div class="field" style="flex:1;margin:0">
+      <label>Location</label>
+      <input type="text" id="filter-location" placeholder="e.g. Nagaon" />
+    </div>
+    <div class="field" style="flex:1;margin:0;justify-content:flex-end">
+      <label>&nbsp;</label>
+      <button class="btn btn-primary" id="apply-filters">Apply Filters</button>
+    </div>
+  </div>
+
+  <div id="product-grid" class="product-grid"></div>
+</div>
+
+<div id="footer-root"></div>
+
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/marketplace.js"></script>
+<script>
+  renderNavbar("marketplace");
+  renderFooter();
+</script>
+</body>
+</html>

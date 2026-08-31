@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Buyer Dashboard — Kissan Connect</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<div class="container section-tight">
+  <div class="dash-layout">
+    <aside class="sidebar">
+      <a href="marketplace.html">🛒 Marketplace</a>
+      <a href="buyer-dashboard.html" class="active">🧾 My Orders</a>
+      <a href="buyer-dashboard.html#bulk">📦 Bulk Requirement</a>
+      <a href="buyer-dashboard.html#suppliers">🧑‍🌾 Suppliers</a>
+      <a href="order-tracking.html">🚚 Delivery Tracking</a>
+      <a href="login.html">👤 Profile</a>
+    </aside>
+
+    <main>
+      <h2 id="welcome-heading">Buyer Dashboard</h2>
+
+      <div class="kpi-row" id="kpi-row"></div>
+
+      <div class="card mb-24">
+        <h3>My Orders</h3>
+        <table>
+          <thead><tr><th>Order ID</th><th>Status</th><th>Total</th><th></th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card mb-24" id="bulk">
+        <div class="flex-between">
+          <h3>Bulk Requirement</h3>
+          <span class="demo-tag">Demo Aggregation</span>
+        </div>
+        <p class="muted" style="font-size:13px">Example: a restaurant needs Tomato 300kg, Potato 500kg, Onion 250kg — supply is matched from nearby farmers/FPOs.</p>
+        <button class="btn btn-outline" id="run-aggregate">Run Supply Aggregation (Demo)</button>
+        <div id="aggregate-result" class="mt-16"></div>
+      </div>
+
+      <div class="card" id="suppliers">
+        <h3>Recommended Suppliers</h3>
+        <div id="suppliers-list" class="product-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/buyer.js"></script>
+<script>
+  renderNavbar("buyer-dashboard");
+</script>
+</body>
+</html>

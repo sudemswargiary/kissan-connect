@@ -1,0 +1,3 @@
+// Stub out multer since it's not installed in this sandbox (no network access here).
+// This lets us test the order/payment logic which doesn't depend on multer at all.
+module.exports = { single: () => (req, res, next) => next() };

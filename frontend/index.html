@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kissan Connect — From Farm to Market, Smarter</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<!-- ============== HERO ============== -->
+<section class="section">
+  <div class="container hero">
+    <div>
+      <span class="eyebrow">Farm-to-Market Marketplace</span>
+      <h1>Connecting Farmers Directly to the Market.</h1>
+      <p>An AI-powered marketplace connecting farmers and FPOs with consumers and bulk buyers,
+         while making agricultural demand and logistics smarter.</p>
+      <div class="hero-actions">
+        <a href="marketplace.html" class="btn btn-primary">🛒 Explore Marketplace</a>
+        <a href="login.html" class="btn btn-outline">🧑‍🌾 Join as Farmer</a>
+      </div>
+      <div class="hero-badges">
+        <span>✅ Zero Middleman Cut</span>
+        <span>✅ AI Demand Forecasting</span>
+        <span>✅ Smart Route Optimization</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="flow-diagram">
+        <div class="flow-node">
+          <div class="icon-circle">🧑‍🌾</div>
+          <div class="label">FARMER</div>
+          <div class="sub">Direct Supply</div>
+        </div>
+        <div class="flow-arrow">➜</div>
+        <div class="flow-node active">
+          <div class="icon-circle">🌱</div>
+          <div class="label">KISSAN CONNECT</div>
+          <div class="sub">AI Matching</div>
+        </div>
+        <div class="flow-arrow">➜</div>
+        <div class="flow-node">
+          <div class="icon-circle">🏬</div>
+          <div class="label">BUYER</div>
+          <div class="sub">Fair Demand</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="num">1,200+</div><div class="lbl">Farmers</div></div>
+        <div class="stat-card"><div class="num">85+</div><div class="lbl">FPOs</div></div>
+        <div class="stat-card"><div class="num">320+</div><div class="lbl">Buyers</div></div>
+        <div class="stat-card"><div class="num">18</div><div class="lbl">Districts</div></div>
+      </div>
+      <div class="demo-note">* Demo statistics for SIH 2026 prototype demonstration — not real production data.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== SHOP BY CATEGORY ============== -->
+<section class="section" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <h2 style="margin-bottom:20px;">Shop by Category</h2>
+    <div class="category-grid" id="category-grid">
+      <div class="category-card skeleton"></div>
+      <div class="category-card skeleton"></div>
+      <div class="category-card skeleton"></div>
+      <div class="category-card skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== HOW IT WORKS ============== -->
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="text-center">
+      <span class="eyebrow">How It Works</span>
+      <h2>List → Predict → Match → Aggregate → Deliver</h2>
+      <p class="muted">Five steps that take produce from the farm to the buyer's doorstep, powered by AI.</p>
+    </div>
+    <div class="step-flow">
+      <div class="step-card"><div class="step-num">01</div><h3>List</h3><p style="font-size:13px">Farmers/FPOs list available produce, quantity, price, location and harvest date.</p></div>
+      <div class="step-card"><div class="step-num">02</div><h3>Predict</h3><p style="font-size:13px">AI analyzes demand patterns and predicts future demand.</p></div>
+      <div class="step-card"><div class="step-num">03</div><h3>Match</h3><p style="font-size:13px">The marketplace matches supply with buyers.</p></div>
+      <div class="step-card"><div class="step-num">04</div><h3>Aggregate</h3><p style="font-size:13px">Nearby orders and available supply are intelligently consolidated.</p></div>
+      <div class="step-card"><div class="step-num">05</div><h3>Deliver</h3><p style="font-size:13px">The logistics engine generates efficient pickup and delivery routes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== AI INSIGHTS TEASER ============== -->
+<section class="section" style="background:#fff;border-top:1px solid var(--border)">
+  <div class="container">
+    <span class="eyebrow">AgriTech Intelligence</span>
+    <div class="flex-between">
+      <h2>Smarter sourcing with AI</h2>
+      <a href="ai-insights.html" class="muted">Explore AI Insights →</a>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>📈 AI Demand Forecast</h3><p style="font-size:13px">Understand what buyers are likely to need across 18 regional districts before planting.</p></div>
+      <div class="card"><h3>🔗 Smart Matching</h3><p style="font-size:13px">Match available smallholder supply with bulk buyer requirements in one click.</p></div>
+      <div class="card"><h3>🚚 Route Optimization</h3><p style="font-size:13px">Plan efficient collection and delivery routes and cut transportation distance.</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="footer-root"></div>
+
+<script src="js/state.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  renderNavbar("home");
+  renderFooter();
+
+  // Shop by Category — built from real product data, not hardcoded counts
+  const CATEGORY_ICONS = {
+    "Vegetables": "🥦",
+    "Fruits": "🍎",
+    "Grains": "🌾",
+    "Oilseeds": "🌻",
+    "Spices": "🌶️",
+  };
+  const DEFAULT_ICON = "🧺";
+
+  fetch("/api/products")
+    .then((res) => res.json())
+    .then(({ data }) => {
+      const products = data || [];
+      const counts = {};
+      products.forEach((p) => {
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      });
+
+      const cards = [
+        { name: "All Categories", count: products.length, icon: "🧺", href: "marketplace.html" },
+        ...Object.keys(counts).sort().map((name) => ({
+          name,
+          count: counts[name],
+          icon: CATEGORY_ICONS[name] || DEFAULT_ICON,
+          href: `marketplace.html?category=${encodeURIComponent(name)}`,
+        })),
+      ];
+
+      document.getElementById("category-grid").innerHTML = cards
+        .map(
+          (c) => `
+        <a class="category-card" href="${c.href}">
+          <div class="category-icon">${c.icon}</div>
+          <div class="category-name">${c.name}</div>
+          <div class="category-count">${c.count} Item${c.count === 1 ? "" : "s"}</div>
+        </a>`
+        )
+        .join("");
+    })
+    .catch(() => {
+      document.getElementById("category-grid").innerHTML =
+        `<p class="muted">Categories unavailable right now.</p>`;
+    });
+</script>
+</body>
+</html>

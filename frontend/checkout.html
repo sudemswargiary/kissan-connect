@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checkout — Kissan Connect</title>
+<link rel="stylesheet" href="css/style.css" />
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<div class="container section-tight">
+  <div class="card" style="max-width:560px;margin:0 auto" id="checkout-card">
+    <h2>Confirm Order</h2>
+    <div id="checkout-summary"></div>
+
+    <div class="mt-24" id="payment-method-section">
+      <label style="font-size:13px;font-weight:600;color:var(--ink-700)">Payment Method</label>
+      <div class="flex gap-12 mt-8" id="payment-methods">
+        <button type="button" class="btn btn-outline pay-method-btn" data-method="UPI">📱 UPI</button>
+        <button type="button" class="btn btn-outline pay-method-btn" data-method="Card">💳 Card</button>
+        <button type="button" class="btn btn-outline pay-method-btn" data-method="Cash on Delivery">💵 Cash on Delivery</button>
+      </div>
+    </div>
+
+    <div class="demo-tag mt-16" style="display:inline-block" id="payment-mode-tag">Secure payments powered by Razorpay</div>
+
+    <button class="btn btn-primary btn-block mt-16" id="place-order-btn" disabled>Select a payment method</button>
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/api.js"></script>
+<script src="js/nav.js"></script>
+<script>
+  renderNavbar("cart");
+  const user = Auth.requireRole(["buyer"]);
+  let selectedMethod = null;
+
+  function renderSummary() {
+    const items = Cart.get();
+    document.getElementById("checkout-summary").innerHTML = `
+      ${items.map(i => `<div class="flex-between mb-8"><span>${i.name} × ${i.quantity} ${i.unit}</span><strong>${formatMoney(i.price * i.quantity)}</strong></div>`).join("")}
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0" />
+      <div class="flex-between"><strong>Total</strong><strong style="color:var(--green-800)">${formatMoney(Cart.total())}</strong></div>
+    `;
+  }
+  renderSummary();
+
+  document.querySelectorAll(".pay-method-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedMethod = btn.dataset.method;
+      document.querySelectorAll(".pay-method-btn").forEach((b) => b.classList.remove("btn-primary"));
+      document.querySelectorAll(".pay-method-btn").forEach((b) => b.classList.add("btn-outline"));
+      btn.classList.remove("btn-outline");
+      btn.classList.add("btn-primary");
+
+      const placeBtn = document.getElementById("place-order-btn");
+      placeBtn.disabled = false;
+      const tag = document.getElementById("payment-mode-tag");
+      if (selectedMethod === "Cash on Delivery") {
+        placeBtn.textContent = "Place Order (Pay on Delivery)";
+        tag.textContent = "Pay the delivery agent in cash when your order arrives";
+      } else {
+        placeBtn.textContent = `Pay ${formatMoney(Cart.total())} & Place Order`;
+        tag.textContent = "Secure payments powered by Razorpay";
+      }
+    });
+  });
+
+  function resetButton() {
+    const btn = document.getElementById("place-order-btn");
+    btn.disabled = false;
+    btn.textContent =
+      selectedMethod === "Cash on Delivery"
+        ? "Place Order (Pay on Delivery)"
+        : `Pay ${formatMoney(Cart.total())} & Place Order`;
+  }
+
+  document.getElementById("place-order-btn").addEventListener("click", async () => {
+    const items = Cart.get();
+    if (!items.length) { showToast("Your cart is empty", "error"); return; }
+    if (!selectedMethod) { showToast("Please select a payment method", "error"); return; }
+
+    const btn = document.getElementById("place-order-btn");
+    btn.disabled = true;
+    btn.textContent = "Placing order...";
+
+    try {
+      const isBulk = items.length > 1 || items.some(i => i.quantity >= 100);
+      const { data: order } = await api.post("/orders", {
+        buyer_id: user.id,
+        is_bulk: isBulk,
+        items: items.map(i => ({ produce_id: i.produce_id, quantity: i.quantity })),
+      });
+
+      if (selectedMethod === "Cash on Delivery") {
+        // No gateway needed - just record the order as Confirmed.
+        btn.textContent = "Confirming order...";
+        await api.post(`/orders/${order.id}/pay`, { method: selectedMethod });
+        Cart.clear();
+        showToast("Order confirmed — pay on delivery!");
+        window.location.href = `order-tracking.html?orderId=${order.id}`;
+        return;
+      }
+
+      // UPI / Card -> real Razorpay Checkout flow.
+      btn.textContent = "Opening Razorpay...";
+      const { data: rp } = await api.post(`/orders/${order.id}/razorpay-order`, {});
+
+      const rzp = new Razorpay({
+        key: rp.key_id,
+        amount: rp.amount,
+        currency: rp.currency,
+        order_id: rp.razorpay_order_id,
+        name: "Kissan Connect",
+        description: `Order #${order.id}`,
+        prefill: {
+          name: user.name || "",
+          contact: user.phone || "",
+        },
+        theme: { color: "#166534" },
+        method: selectedMethod === "UPI" ? { upi: true } : undefined,
+        handler: async function (response) {
+          try {
+            btn.textContent = "Verifying payment...";
+            await api.post(`/orders/${order.id}/verify-payment`, {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            });
+            Cart.clear();
+            showToast("Payment successful — order confirmed!");
+            window.location.href = `order-tracking.html?orderId=${order.id}`;
+          } catch (err) {
+            showToast(err.message || "Payment verification failed", "error");
+            resetButton();
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            showToast("Payment cancelled. You can try again below.", "error");
+            resetButton();
+          },
+        },
+      });
+
+      rzp.on("payment.failed", function (response) {
+        showToast(response.error?.description || "Payment failed. Please try again.", "error");
+        resetButton();
+      });
+
+      btn.textContent = "Waiting for payment...";
+      rzp.open();
+    } catch (err) {
+      showToast(err.message, "error");
+      resetButton();
+    }
+  });
+</script>
+</body>
+</html>

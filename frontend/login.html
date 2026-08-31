@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login — Kissan Connect</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="navbar-root"></div>
+
+<div class="container">
+  <div class="card login-card">
+    <span class="eyebrow">Demo Login</span>
+    <h2>Choose a demo account</h2>
+    <p class="muted" style="font-size:13px">
+      This is a hackathon prototype, so there is no password — just pick a role
+      to enter that dashboard, exactly like a judge would during a live demo.
+    </p>
+    <div id="role-list" class="mt-24">Loading demo accounts...</div>
+  </div>
+</div>
+
+<script src="js/state.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  renderNavbar("login");
+</script>
+</body>
+</html>
